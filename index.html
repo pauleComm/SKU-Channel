@@ -336,8 +336,11 @@ function renderActive(){
   else if(name==='channel')renderChannel();
   else renderCat();
 }
-['fFlag','fCat','fPush'].forEach(function(id){
+['fFlag','fCat'].forEach(function(id){
   document.getElementById(id).addEventListener('change',renderActive);
+});
+document.getElementById('fPush').addEventListener('change',function(){
+  sortCol='inv'; sortDir=-1; renderActive();
 });
 document.getElementById('fSearch').addEventListener('input',renderActive);
 </script>
