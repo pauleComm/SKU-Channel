@@ -339,3 +339,5 @@ document.getElementById('fSearch').addEventListener('input',renderActive);
 </script>
 </body>
 </html>
+var SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vTgVqfNSaoguOMsTVCASVkVMvSR8DXhUCJnHNJCUg5-lFhiFWCUSXzGC6Y9j2ArpcOatpr2BVl668Vq/pub?gid=0&single=true&output=csv';
+fetch(SHEET_URL).then(function(r){return r.text();}).then(function(txt){parseCSV(txt);document.getElementById('uploadSection').style.display='none';}).catch(function(){console.log('Sheet load failed');});
