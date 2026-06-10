@@ -240,7 +240,11 @@ function renderChannel(){
   data.sort(function(a,b){
     if(fp){
       var pctKey={Amazon:'amzP',Web:'webP',Debenhams:'debP','The Range':'rngP'}[fp];
-      if(pctKey) return b[pctKey]-a[pctKey];
+      if(pctKey){
+        var scoreA=a.inv*(a[pctKey]/100);
+        var scoreB=b.inv*(b[pctKey]/100);
+        return scoreB-scoreA;
+      }
     }
     return b.inv-a.inv;
   });
