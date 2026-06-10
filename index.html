@@ -236,8 +236,12 @@ function renderTable(){
 
 function renderChannel(){
   var data=getFiltered();
+  var fp=document.getElementById('fPush').value;
   data.sort(function(a,b){
-    if(a.push<b.push)return -1; if(a.push>b.push)return 1;
+    if(fp){
+      var pctKey={Amazon:'amzP',Web:'webP',Debenhams:'debP','The Range':'rngP'}[fp];
+      if(pctKey) return b[pctKey]-a[pctKey];
+    }
     return b.inv-a.inv;
   });
   var thead='<thead><tr>'
@@ -339,5 +343,3 @@ document.getElementById('fSearch').addEventListener('input',renderActive);
 </script>
 </body>
 </html>
-var SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vTgVqfNSaoguOMsTVCASVkVMvSR8DXhUCJnHNJCUg5-lFhiFWCUSXzGC6Y9j2ArpcOatpr2BVl668Vq/pub?gid=0&single=true&output=csv';
-fetch(SHEET_URL).then(function(r){return r.text();}).then(function(txt){parseCSV(txt);document.getElementById('uploadSection').style.display='none';}).catch(function(){console.log('Sheet load failed');});
