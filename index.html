@@ -54,8 +54,10 @@ tr:hover td{background:#faeef2}
 <div class="hdr"><h1>kukoon</h1><p>Stock vs Sell-Through · Channel Push Recommender</p></div>
 
 <div id="uploadSection" class="upload">
-  <p>Upload your Kukoon stock CSV</p>
-  <small>Expects: SKU, Inventory, Wk Cover, L30D Sales, CAT, Amazon/Web/Debenhams/The Range Sales YTD</small>
+  <p>Loading from Google Sheets...</p>
+  <p id="loadStatus" style="color:#D3A9B3;font-size:12px;margin-top:6px"></p>
+  <small>Or upload a CSV manually below</small>
+  <br><br>
   <label>Choose CSV <input type="file" accept=".csv" id="fileIn" style="display:none"></label>
 </div>
 
@@ -93,12 +95,25 @@ var rows=[], sortCol='wk', sortDir=-1;
 
 var PCOL={Amazon:{bg:'#450E22',fg:'#F5EDF0'},Web:{bg:'#8C5B6A',fg:'#F5EDF0'},Debenhams:{bg:'#D3A9B3',fg:'#450E22'},'The Range':{bg:'#E6CAD0',fg:'#450E22'},'Insufficient data':{bg:'#f3f4f6',fg:'#6b7280'}};
 
+var SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vTgVqfNSaoguOMsTVCASVkVMvSR8DXhUCJnHNJCUg5-lFhiFWCUSXzGC6Y9j2ArpcOatpr2BVl668Vq/pub?gid=0&single=true&output=csv';
+
+function loadFromSheet(){
+  var status=document.getElementById('loadStatus');
+  status.textContent='Loading data...';
+  fetch(SHEET_URL)
+    .then(function(r){return r.text();})
+    .then(function(txt){parseCSV(txt);})
+    .catch(function(){status.textContent='Failed to load. Check the Sheet is published and try refreshing.';});
+}
+
 document.getElementById('fileIn').onchange=function(e){
   var f=e.target.files[0]; if(!f)return;
   var r=new FileReader();
   r.onload=function(ev){parseCSV(ev.target.result);};
   r.readAsText(f);
 };
+
+loadFromSheet();
 
 function splitLine(l){
   var res=[],cur='',q=false;
@@ -190,7 +205,7 @@ function renderTable(){
   var data=getFiltered();
   data.sort(function(a,b){
     var map={sku:'sku',cat:'cat',inv:'inv',wk:'wk',l30:'l30',ap:'amzP',wp:'webP',dp:'debP',rp:'rngP'};
-    var k=map[sortCol]||'l30';
+    var k=map[sortCol]||'inv';
     if(typeof a[k]==='string')return a[k].localeCompare(b[k])*sortDir;
     return (a[k]-b[k])*sortDir;
   });
